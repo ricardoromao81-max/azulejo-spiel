@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O Galo e os Azulejos</title>
+<meta name="description" content="Ein Jump'n'Run im Browser, gemalt wie portugiesische Azulejos. Der bunte Galo de Barcelos läuft als Side-Scroller durch vier Level mit je eigenem Fliesenstil: Lissabon in Kobaltblau, Porto als Relief in Grün und Weinrot, das Alentejo in Ocker und die Algarve als geometrische Moderne. Er sammelt Leckereien und verlorene Meisterkacheln. Platformer im Stil von Super Mario, mit Three.js, Tastatur, Touch und Gamepad.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-mode="load">
+<canvas id="stage" aria-label="Spielfläche: ein Fliesenwandbild, durch das der Galo läuft"></canvas>
+
+<header id="hud">
+  <div id="hearts" role="img" aria-label="Leben"><i></i><i></i><i></i></div>
+  <div class="count"><img id="nataIcon" alt="Pastéis de Nata"><b id="natas">0</b><span>/ <span id="total">0</span></span></div>
+  <div class="relics" role="img" aria-label="Meisterkacheln"></div>
+  <span class="gap"></span>
+  <button id="snd" aria-pressed="false" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+</header>
+
+<div id="banner" aria-live="polite"><strong id="bname"></strong><span id="bsub"></span></div>
+
+<main id="card">
+  <p id="kick"></p>
+  <h1 id="title">O Galo e os Azulejos</h1>
+  <p id="text">Wo der Galo läuft, malen sich die Fliesen neu.</p>
+  <div class="relics"></div>
+  <div id="levels" role="group" aria-label="Region wählen"></div>
+  <div id="load"><i id="bar"></i></div>
+  <button id="go">Loslaufen</button>
+  <ul id="keys">
+    <li class="kb"><kbd>←</kbd><kbd>→</kbd> laufen</li>
+    <li class="kb"><kbd>Leertaste</kbd> springen, in der Luft noch einmal flattern</li>
+    <li class="tp">In der Luft noch einmal tippen, um zu flattern</li>
+    <li>Gedrückt halten, um zu gleiten</li>
+  </ul>
+</main>
+
+<nav id="pad" aria-label="Steuerung">
+  <button data-k="left" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg></button>
+  <button data-k="right" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg></button>
+  <button data-k="jump" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 8z"/></svg></button>
+</nav>
+<noscript>Dieses Spiel braucht JavaScript.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
