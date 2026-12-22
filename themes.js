@@ -14,4 +14,20 @@ export const THEMES = {
   algarve: { mode: 3, sky: ['#f2fbf3', '#a9e7dc', '#48c0cb', '#1683ae', '#0d3f78'], base: ['#fffdf5', '#a9e7dc', '#1f9fb4', '#10618c', '#0d2f5c'],
     ramps: { cliff: ['#fff0cf', '#fcc56f', '#f08b48', '#cc4d33', '#6e1c33'], green: ['#eaf5c8', '#a8cf72', '#3f9c62', '#1c6652', '#0c3340'], wine: ['#fbe6e6', '#e6a7c0', '#a94d8c', '#5f2a6e', '#2a1240'] },
     gold: ['#ffd85a', '#f39a2b'], grout: '#dfe6dd', dusk: [120, 215, 0, .34], tint: '#ffe0cf', stars: 0, paving: 3, ui: ['#0d2f5c', '#0f7c9c'], tempo: .15, key: 3, major: 1 },
+  // Corda seca: satte Glasuren, getrennt durch dunkle Linien, maurische Achtsterne
+  sintra: { mode: 4, sky: ['#e6eccd', '#a9c79a', '#4f8f76', '#1d5a50', '#07282a'], base: ['#f8f2dc', '#9cc79a', '#2f8a62', '#1a5548', '#16231f'],
+    ramps: { pena: ['#fbe9d4', '#f0a07a', '#cf4030', '#8c1f26', '#26130f'], forest: ['#dfe8b8', '#92b56c', '#3f7f4b', '#1f5038', '#0a2420'], cobalt: ['#f8f2dc', '#9db9dc', '#2f5fae', '#1b3674', '#141a2c'], stone: ['#f3eed9', '#cfccae', '#8f967c', '#4f5f50', '#1b2a26'] },
+    gold: ['#ffd04a', '#e08a1c'], grout: '#2b3a33', dusk: [110, 210, .1, .5], tint: '#b9d6d8', stars: 1, paving: 4, ui: ['#16332c', '#1d6b50'], tempo: .22, key: 5 },
+  // Figura avulsa: jede Fliese ein kleines Bild, Manganviolett auf Weiß
+  milfontes: { mode: 5, sky: ['#fdfbf7', '#e9dfee', '#b59ac6', '#7a5196', '#3b2154'], base: ['#fdfbf7', '#d8c3e2', '#9361ac', '#5f3382', '#2d1545'],
+    ramps: { sea: ['#f4faf8', '#bcdcdc', '#5fa3b4', '#2d6284', '#1d2c57'], cliff: ['#fbf1e6', '#e5c3ae', '#b8798a', '#74426f', '#2d1545'], green: ['#f0f3dc', '#c1cf9a', '#7d9a68', '#46654f', '#26304a'], wine: ['#fdf4ee', '#f0b9a6', '#cf5f6a', '#8a2c5a', '#2d1545'] },
+    gold: ['#ffd75e', '#ec9b2c'], grout: '#b7adbd', dusk: [120, 214, 0, .5], tint: '#d3b8e6', stars: 1, paving: 0, ui: ['#3b1d5a', '#74419a'], tempo: .175, key: 2, major: 1 },
+  // Jugendstil: geschwungene Reliefs, Blattgrün, Rosé und Hummerrot
+  caldas: { mode: 6, sky: ['#fff6ec', '#fbdcc8', '#eeaca2', '#bd6d7d', '#5b2f4a'], base: ['#f3f4d2', '#bcd07a', '#6b9e3f', '#356b30', '#12301d'],
+    ramps: { lobster: ['#fff1e2', '#f6b192', '#d9543c', '#99261f', '#3c0d14'], aqua: ['#eef8ee', '#b2ddd0', '#5aaea6', '#2a6f78', '#123543'], clay: ['#fff3df', '#edcb9c', '#bf7f4e', '#7d4530', '#331a18'], iris: ['#fbf4fb', '#d9c0e6', '#9a72bd', '#5c3b85', '#281a45'] },
+    gold: ['#ffdb70', '#e89a2e'], grout: '#9aa07c', dusk: [120, 212, 0, .36], tint: '#ffc9b4', stars: 0, paving: 5, ui: ['#1f3f22', '#3f7a35'], tempo: .185, key: -3, major: 1 },
+  // Oktogon und Punkt: Frühlingsgrün, Rot und Kobalt, Fest im Minho
+  barcelos: { mode: 7, sky: ['#fffdf2', '#f2efbd', '#d3da7c', '#93ac45', '#40591f'], base: ['#fffdf5', '#c4d2ea', '#4a6cc0', '#22408f', '#101c4a'],
+    ramps: { red: ['#fff6e8', '#f7b9a2', '#d93a34', '#96181f', '#350a12'], green: ['#f6f5cf', '#c3d274', '#7ba13c', '#3f6b2c', '#17301b'], stone: ['#fbf8ea', '#dfd9bd', '#a8a284', '#646350', '#272a2c'], wood: ['#fdf0d0', '#e2b677', '#a86c3a', '#6a3a20', '#2a1610'] },
+    gold: ['#ffd23f', '#ec951f'], grout: '#a9ab86', dusk: [130, 216, 0, .4], tint: '#ffd9a8', stars: 1, paving: 1, ui: ['#1a2b66', '#c22a28'], tempo: .15, key: 7, major: 1 },
 };

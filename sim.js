@@ -1,5 +1,5 @@
 // Spielphysik, völlig ohne Grafik. Dadurch lässt sich das Level auch automatisch testen.
-import { LEVELS } from './level.js';
+import { LEVELS, MOTION } from './level.js';
 
 export const HW = .42, H = 1.4;               // halbe Breite und Höhe des Galo
 const G = 58, RUN = 8.6, JUMP = 19.2, FLAP = 15.5, SPRING = 27, GLIDE = -4.6;
@@ -21,16 +21,16 @@ export function moverPos(L, i, t) {
 }
 const cycle = (f, t) => (t * f.speed + (f.offset || 0)) / (f.range + 2);
 export function foePos(L, i, t) {
-  const f = L.foes[i];
-  if (f.kind === 'pig' || f.kind === 'crab') {              // läuft hin und her
+  const f = L.foes[i], go = MOTION[f.kind];
+  if (go === 'walk') {              // läuft hin und her
     const a = TAU * t / f.period + i;
     return { x: f.x + f.range * Math.sin(a), y: f.y, dir: Math.cos(a) > 0 ? 1 : -1, live: true };
   }
-  if (f.kind === 'gull' || f.kind === 'stork') {
+  if (go === 'fly') {
     const a = TAU * t / f.period + i;
     return { x: f.x + f.range * Math.sin(a), y: f.y + f.amp * Math.sin(a * 2), dir: Math.cos(a) > 0 ? 1 : -1, live: true };
   }
-  if (f.kind === 'barrel') {
+  if (go === 'roll') {
     const u = (cycle(f, t) % 1) * (f.range + 2);
     return { x: f.x - u, y: f.y, dir: -1, live: u < f.range, fade: Math.min(1, u * 2, Math.max(0, (f.range - u) * 2)) };
   }
@@ -40,7 +40,7 @@ export function foePos(L, i, t) {
 export const foeAlive = (s, i) => {
   if (s.dead[i] < 0) return true;
   const f = LEVELS[s.lv].foes[i];              // Fässer rollen nach, alle anderen bleiben besiegt
-  return f.kind === 'barrel' && Math.floor(cycle(f, s.t)) > Math.floor(cycle(f, s.dead[i]));
+  return MOTION[f.kind] === 'roll' && Math.floor(cycle(f, s.t)) > Math.floor(cycle(f, s.dead[i]));
 };
 export const looseY = (s, i) => {
   if (s.loose[i] < 0) return 0;

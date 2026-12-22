@@ -51,17 +51,31 @@ body.touch[data-mode=play] #pad{display:flex;align-items:end}
 @media(max-height:520px){#card{padding:10px 18px;border-width:20px;border-image-width:20px}h1{font-size:32px;margin-bottom:6px}#text{font-size:16px;margin-bottom:12px}#keys{margin-top:12px;font-size:14px;gap:3px}#go{min-height:44px}#banner{top:16%}}
 @media(prefers-reduced-motion:reduce){#card,#banner,#hud{transition:opacity .3s}}
 .tp,.touch .kb{display:none}.touch .tp{display:list-item}
-#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
-#levels button{padding:0 0 6px;background:#fff;border:2px solid var(--cobalt);border-radius:4px;display:grid;text-align:center;line-height:1.2;font-weight:700;font-size:16px}
-#levels canvas{width:100%;display:block;margin-bottom:5px}#levels small{font-size:13px;font-weight:500}
-#levels button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 3px var(--gold)}#levels button:hover{border-color:var(--red)}
-body[data-mode=over] #levels{display:none}#text b{font-size:1.15em}
-@media(max-height:640px){#levels{margin-bottom:12px}#levels canvas{aspect-ratio:1.500;object-fit:cover}}
-@media(max-height:520px){#card{width:min(470px,56vw)}#levels small,#card .relics{display:none!important}#levels{gap:6px}#levels canvas{aspect-ratio:2.4}#keys{display:none!important}}
-@media(max-width:480px){#levels{gap:6px}#levels button{font-size:14px}#levels canvas{aspect-ratio:1.200;object-fit:cover}}
 
 /* Aussparung und Home-Balken am Telefon */
 #hud{margin:var(--t) var(--r) 0 var(--l)}#pad{margin:0 var(--r) var(--b) var(--l)}
-@media(min-width:821px){#card{margin-left:var(--l)}}
-@media(max-width:820px){body[data-mode=title] #card,body[data-mode=load] #card{margin-bottom:var(--b)}}
 #card{max-height:calc(100dvh - 24px - var(--t) - var(--b))}
+@media(min-width:821px){#card{margin-left:var(--l)}}
+
+/* Karte */
+#text b{font-size:1.15em}#text small{display:block;margin-top:12px;font-size:14px;line-height:1.35}#text a{color:var(--cobalt);text-underline-offset:2px}
+.act{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#kick{margin:0 0 4px;font-weight:700;font-size:16px;color:var(--cobalt)}
+#go:disabled{background:#8d94a8;box-shadow:0 4px 0 #6a7086;cursor:default}
+#alt{min-height:54px;padding:6px 18px 8px;font-size:18px;font-weight:700;background:#fff;border:2px solid var(--cobalt);border-radius:4px}#alt:hover{background:var(--gold)}#alt[hidden]{display:none}
+#keys{display:none}.intro #keys{display:grid}
+body[data-mode=map] #card{width:min(430px,calc(100vw - 40px));left:clamp(20px,4vw,72px)}
+body[data-mode=map]:not(.tale) #card .relics{display:grid;width:76px;height:76px;margin-bottom:16px}
+#nodes{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:none}body[data-mode=map] #nodes{display:block}
+#nodes button{position:absolute;left:0;top:0;padding:var(--u,60px) 0 0;min-width:var(--u,60px);background:none;border:0;pointer-events:auto;font-size:16px;font-weight:700;line-height:1.15;white-space:nowrap;margin-top:calc(var(--u,60px)*-1.02);touch-action:manipulation}
+#nodes span,#nodes small{color:var(--ink);background:var(--glaze);padding:1px 8px 2px;border:2px solid var(--ink)}#nodes span{border-radius:4px}
+#nodes small{font-size:13px;margin-left:-2px;background:var(--gold);border-radius:0 4px 4px 0}#nodes small:empty{display:none}#nodes [data-state=locked] span{display:none}
+#nodes [aria-current] span{background:var(--red);color:#fff}
+
+/* Sprechblase */
+#say{position:fixed;left:0;top:0;margin:0;width:max-content;max-width:min(330px,62vw);padding:11px 16px 13px;font-size:17px;line-height:1.35;background:var(--glaze);border:3px solid var(--cobalt);border-radius:16px;box-shadow:0 0 0 3px var(--glaze);opacity:0;pointer-events:none;transition:opacity .25s}
+#say.show{opacity:1}#say:after{content:"";position:absolute;left:calc(50% - 11px);bottom:-13px;width:19px;height:19px;background:var(--glaze);border:solid var(--cobalt);border-width:0 3px 3px 0;rotate:45deg}
+
+@media(max-width:820px){body[data-mode=map] #card,body[data-mode=load] #card{left:50%;top:auto;bottom:calc(14px + var(--b));translate:-50% 0}body[data-mode=map] #card{max-height:62dvh}body[data-mode=map].tale #card{max-height:calc(100dvh - 28px - var(--t) - var(--b))}}
+@media(max-width:820px) and (orientation:portrait){body[data-mode=map] #card{width:calc(100vw - 24px)}#text{margin-bottom:14px}body[data-mode=map]:not(.tale) #card .relics{position:absolute;right:14px;top:12px;width:56px;height:56px}#nodes button{font-size:14px}}
+@media(max-height:520px){#card{width:min(470px,56vw)}body[data-mode=map] #card{width:min(400px,46vw);left:calc(12px + var(--l));margin:0;top:50%;bottom:auto;translate:0 -50%;max-height:calc(100dvh - 16px)}#alt{min-height:44px;font-size:16px;padding:4px 12px 6px}#go{font-size:19px;padding:6px 22px 8px}#card .relics,.tale #card .relics,body[data-mode=map]:not(.tale) #card .relics{display:none}#say{font-size:15px;max-width:44vw;padding:8px 12px 9px}#nodes button{font-size:13px}#nodes small{font-size:12px}.intro #keys{font-size:14px;margin-top:10px}}

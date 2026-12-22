@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="O Galo">
 <meta name="theme-color" content="#1b3f9c">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>O Galo e os Azulejos</title>
-<meta name="description" content="Ein Jump'n'Run im Browser, gemalt wie portugiesische Azulejos. Der bunte Galo de Barcelos läuft als Side-Scroller durch vier Level mit je eigenem Fliesenstil: Lissabon in Kobaltblau, Porto als Relief in Grün und Weinrot, das Alentejo in Ocker und die Algarve als geometrische Moderne. Er sammelt Leckereien und verlorene Meisterkacheln. Platformer im Stil von Super Mario, mit Three.js, Tastatur, Touch und Gamepad.">
+<meta name="description" content="Ein Jump'n'Run im Browser, gemalt wie portugiesische Azulejos. Der bunte Galo de Barcelos reist über eine Portugalkarte aus Fliesen durch acht Level mit je eigenem Fliesenstil: Lissabon, Sintra, Vila Nova de Milfontes, Algarve, Alentejo, Caldas da Rainha, Porto und Barcelos. Unterwegs sammelt er Leckereien, verlorene Meisterkacheln und wahre Geschichten über Azulejos. Platformer im Stil von Super Mario, mit Three.js, Tastatur, Touch und Gamepad.">
 <link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js", "./art.js": "./art.js?v=3", "./art2.js": "./art2.js?v=3", "./art3.js": "./art3.js?v=3", "./audio.js": "./audio.js?v=3", "./level.js": "./level.js?v=3", "./map.js": "./map.js?v=3", "./scenery.js": "./scenery.js?v=3", "./sim.js": "./sim.js?v=3", "./themes.js": "./themes.js?v=3", "./tiles.js": "./tiles.js?v=3"}}</script>
 </head>
 <body data-mode="load">
 <canvas id="stage" aria-label="Spielfläche: ein Fliesenwandbild, durch das der Galo läuft"></canvas>
@@ -30,14 +30,16 @@
 
 <div id="banner" aria-live="polite"><strong id="bname"></strong><span id="bsub"></span></div>
 
+<div id="nodes" role="group" aria-label="Orte auf der Karte"></div>
+<p id="say" aria-live="polite"></p>
+
 <main id="card">
   <p id="kick"></p>
   <h1 id="title">O Galo e os Azulejos</h1>
   <p id="text">Wo der Galo läuft, malen sich die Fliesen neu.</p>
   <div class="relics"></div>
-  <div id="levels" role="group" aria-label="Region wählen"></div>
   <div id="load"><i id="bar"></i></div>
-  <button id="go">Loslaufen</button>
+  <div class="act"><button id="go">Loslaufen</button><button id="alt" hidden></button></div>
   <ul id="keys">
     <li class="kb"><kbd>←</kbd><kbd>→</kbd> laufen</li>
     <li class="kb"><kbd>Leertaste</kbd> springen, in der Luft noch einmal flattern</li>
@@ -52,6 +54,6 @@
   <button data-k="jump" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 8z"/></svg></button>
 </nav>
 <noscript>Dieses Spiel braucht JavaScript.</noscript>
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>
