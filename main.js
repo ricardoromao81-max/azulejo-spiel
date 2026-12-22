@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as A from './art.js';
 import * as B from './art2.js';
 import * as C from './art3.js';
-import { makeMap, route, BOX } from './map.js';
+import { makeMap, route } from './map.js';
 import { scenery } from './scenery.js';
 import { THEMES } from './themes.js';
 import * as snd from './audio.js';
@@ -103,7 +103,7 @@ function build(id, load) {
 function halo() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,90,.75)'); q.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return sprite(tex(c)); }
 
 /* ---------- Der Galo ---------- */
-const gc = Object.assign(document.createElement('canvas'), { width: 320, height: 320 }), gx = gc.getContext('2d'), gt = tex(gc); gt.generateMipmaps = false; gt.minFilter = THREE.LinearFilter;
+const gc = Object.assign(document.createElement('canvas'), { width: 320, height: 320 }), gx = gc.getContext('2d'), gt = tex(gc); 
 const hero = new THREE.Mesh(plane, sprite(gt)); hero.renderOrder = 1; scene.add(hero);
 const blob = new THREE.Mesh(plane, sprite((() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(8,16,60,.6)'); q.addColorStop(1, 'rgba(8,16,60,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return tex(c); })())); blob.rotation.x = -Math.PI / 2; blob.renderOrder = -1; scene.add(blob);
 const pose = { phase: 0, run: 0, lean: 0, squash: 1, tail: 0, wing: 0, beak: 0, blink: false, air: false, t: 0 };
@@ -128,7 +128,7 @@ function updateBits(dt) { bits.forEach((b, i) => { if (b.life > 0) { b.life -= d
 /* ---------- Eingabe ---------- */
 const keys = {}, touch = { left: 0, right: 0, jump: 0 }; const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump' };
 addEventListener('keydown', e => { const k = MAP[e.code]; if (k && !(e.target.closest?.('button') && e.code === 'Space')) { keys[k] = 1; e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyM') toggleSound(); if (e.code === 'Escape' || e.code === 'KeyP') pause(); if (mode === 'map' && !tale) { if (k === 'right' || e.code === 'ArrowUp') pick(Math.min(lv + 1, open() - 1)); if (k === 'left' || e.code === 'ArrowDown') pick(Math.max(lv - 1, 0)); } if (mode !== 'play' && mode !== 'load' && (e.code === 'Enter' || e.code === 'Space') && !e.target.closest?.('button')) $('go').click(); });
-addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); });
+addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = 0; }); addEventListener('blur', () => { grab.clear(); for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); });
 document.querySelectorAll('#pad [data-k]').forEach(b => { const k = b.dataset.k, set = v => e => { e.preventDefault(); touch[k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch { /* egal */ } }; b.addEventListener('pointerdown', set(1)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, set(0)); b.addEventListener('contextmenu', e => e.preventDefault()); });
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touch'); }); if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 function input() { const p = navigator.getGamepads?.()?.[0], x = p?.axes[0] || 0; return { left: keys.left || touch.left || x < -.35 || p?.buttons[14]?.pressed, right: keys.right || touch.right || x > .35 || p?.buttons[15]?.pressed, jump: keys.jump || touch.jump || p?.buttons[0]?.pressed }; }
@@ -163,7 +163,7 @@ function marks() { const k = open(); LEVELS.forEach((l, i) => { const b = nodes[
 function pick(i) {
   lv = i; tale = false; const l = LEVELS[i], k = open(), r = store[l.id], on = i < k; dress(l.id); marks(); document.querySelectorAll('.relics i').forEach(e => e.classList.toggle('got', +e.dataset.i < (r?.r || 0)));
   card(`Ort ${i + 1} von ${N}`, on ? l.name : 'Noch unbemalt', on ? `${l.style}.${r ? ` Bisher ${r.r} von 4 Meisterkacheln und ${r.n} von ${l.treats.length} ${l.treat}.` : ''}` : `Hier geht es weiter, sobald ${LEVELS[k - 1].name} geschafft ist.`, 'Loslaufen', r ? 'Geschichte lesen' : '');
-  $('go').disabled = !on;
+  $('go').disabled = !on; if (!landed) lookAt(i);
 }
 function toMap(i = lv) {
   mode = 'map'; snd.stop(); clear(); L = LEVELS[0]; setTheme(THEMES.lisboa);
@@ -181,13 +181,32 @@ function drawMap(dt) {
   if (d && !wait) { const i = clamp(Math.floor(d > 0 ? walk + 1e-6 : walk - 1e-6), 0, N - 2), v = dt * (6 + Math.abs(d) * 5) / len(i); walk = Math.abs(d) <= v ? to : walk + Math.sign(d) * v; }
   const i = Math.min(Math.floor(walk), N - 1), [x, y] = route(i, walk - i), dx = x - walker.x, moving = d && !wait; walker.vx = moving ? 7 : 0; if (Math.abs(dx) > .002 && moving) walker.face = Math.sign(dx); walker.x = x; walker.y = y;
   animate(walker, x, y, dt, clock); blob.visible = false; hero.position.set(x + (moving ? 0 : 1.5), y + 1.05, .3); hero.scale.set(2.5 * walker.face, 2.5, 1); hero.visible = true;
-  world.draw(dt, clock, k, lv, calm);
-  // Ausschnitt: Tafel links oder unten freihalten
-  const asp = camera.aspect, wide = asp > 1.15, h = wide ? clamp(19 - (asp - 1.6) * 2, 14.5, 21) : clamp(14 / asp, 20, 34), hw = h * asp / 2, z = h / (2 * Math.tan(Math.PI / 12)), foc = LEVELS[lv].at, fx = (x + foc[0]) / 2, fy = (y + foc[1]) / 2;
-  const box = $('card').getBoundingClientRect(), tx = wide ? -12.6 - clamp(box.right / stage.clientWidth * 2 - 1, -.5, .1) * hw : clamp(fx, -4.5, 1), ty = wide ? clamp(fy + 1, BOX[1] + h * .42, BOX[3] - h * .42) : fy - h * .2, s = landed ? 1 : 1 - Math.exp(-dt * 3); landed = false; cam.x += (tx - cam.x) * s; cam.y += (ty - cam.y) * s;
-  camera.position.set(cam.x, cam.y, z); U.uCam.value.copy(camera.position); U.uTime.value = clock; U.uDusk.value = 0; updateBits(dt); renderer.render(scene, camera);
-  const W = stage.clientWidth, H = stage.clientHeight, u = H / h; nodes.forEach((b, i) => { const [a, c] = LEVELS[i].at, X = W / 2 + (a - cam.x) * u, Y = H / 2 - (c - .25 - cam.y) * u; b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,0)`; b.style.setProperty('--u', `${(2.1 * u).toFixed(1)}px`); });
+  // Ausschnitt: view merkt sich Mitte und Maßstab (Pixel je Fliese), die Tafel bleibt frei
+  const W = stage.clientWidth, H = stage.clientHeight; if (!tale || !free.w) { const r = $('card').getBoundingClientRect(), wide = W / H > 1.15, top = parseFloat(getComputedStyle($('hud')).marginTop) || 0; free = wide ? { x: r.right, y: 0, w: W - r.right, h: H } : { x: 0, y: top, w: W, h: r.top - top - 10 }; }
+  const s = landed ? 1 : 1 - Math.exp(-dt * 7), goal = view.u ? clamp(view.u, whole(), 64) : whole(); landed = false;
+  if (!grab.size) { view.x += view.vx * dt; view.y += view.vy * dt; view.vx *= Math.exp(-dt * 5); view.vy *= Math.exp(-dt * 5); }
+  view.x = clamp(view.x, -11, 11); view.y = clamp(view.y, -19, 19);
+  const e = grab.size ? 1 : s; eye.x += (view.x - eye.x) * e; eye.y += (view.y - eye.y) * e; eye.u += (goal - eye.u) * e; const u = eye.u;
+  cam.x = eye.x - (free.x + free.w / 2 - W / 2) / u; cam.y = eye.y + (free.y + free.h / 2 - H / 2) / u;
+  const small = 30 / u, big = Math.max(1, 17 / u); world.draw(dt, clock, k, lv, calm, small); hero.scale.set(2.5 * big * walker.face, 2.5 * big, 1); hero.position.set(x + (moving ? 0 : 1.5 * big), y + 1.05 * big, .3);
+  camera.position.set(cam.x, cam.y, H / u / (2 * Math.tan(Math.PI / 12))); U.uCam.value.copy(camera.position); U.uTime.value = clock; U.uDusk.value = 0; updateBits(dt); renderer.render(scene, camera);
+  $('nodes').classList.toggle('far', u < 21); nodes.forEach((b, i) => { const q = Math.max(2.1, small * (i === lv ? 1.25 : 1)), [X, Y] = spot(i); b.style.transform = `translate(${X.toFixed(1)}px,${(Y + (q / 2 - 1.05) * u).toFixed(1)}px) translate(-50%,0)`; b.style.setProperty('--u', `${(q * u).toFixed(1)}px`); });
 }
+// Bildschirmort einer Bildkachel, gemessen an ihrer Unterkante im Normalmaß
+const spot = i => { const [a, c] = LEVELS[i].at; return [stage.clientWidth / 2 + (a - cam.x) * eye.u, stage.clientHeight / 2 - (c - .25 - cam.y) * eye.u]; };
+// Karte mit Finger, Maus oder Trackpad verschieben und zoomen
+const view = { x: 0, y: .4, u: 0, vx: 0, vy: 0 }, eye = { x: 0, y: .4, u: 12 }, grab = new Map(); let free = { x: 0, y: 0, w: 0, h: 0 }, moved = 0;
+const whole = () => Math.max(5, Math.min(free.w / 23, free.h / 41));
+function zoomAt(f, px, py) { const u0 = eye.u, u1 = clamp(u0 * f, whole(), 64), dx = px - (free.x + free.w / 2), dy = py - (free.y + free.h / 2); view.x = eye.x + dx / u0 - dx / u1; view.y = eye.y - dy / u0 + dy / u1; view.u = u1; view.vx = view.vy = 0; }
+function wholeMap() { Object.assign(view, { x: 0, y: .4, u: 0, vx: 0, vy: 0 }); }
+function lookAt(i) { const [X, Y] = spot(i), m = 50; if (X < free.x + m || X > free.x + free.w - m || Y < free.y + m + 20 || Y > free.y + free.h - m) { [view.x, view.y] = LEVELS[i].at; view.vx = view.vy = 0; } }
+{ const n = $('nodes'), mid = () => { const p = [...grab.values()]; return [p.reduce((a, q) => a + q.x, 0) / p.length, p.reduce((a, q) => a + q.y, 0) / p.length, p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0]; };
+  n.addEventListener('pointerdown', e => { if (e.button) return; if (!grab.size) moved = 0; grab.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp }); try { n.setPointerCapture(e.pointerId); } catch { /* egal */ } if (grab.size > 1) moved = 99; Object.assign(view, { x: eye.x, y: eye.y, vx: 0, vy: 0 }); });
+  n.addEventListener('pointermove', e => { const p = grab.get(e.pointerId); if (!p) return; const [ax, ay, ad] = mid(), dt = Math.max(8, e.timeStamp - p.t) / 1000; p.x = e.clientX; p.y = e.clientY; p.t = e.timeStamp; const [bx, by, bd] = mid(), dx = (bx - ax) / eye.u, dy = (by - ay) / eye.u; moved += Math.hypot(bx - ax, by - ay); if (moved < 7) return; view.x -= dx; view.y += dy; view.vx = view.vx * .6 - dx / dt * .4; view.vy = view.vy * .6 + dy / dt * .4; if (ad && bd) { eye.x = view.x; eye.y = view.y; zoomAt(bd / ad, bx, by); eye.x = view.x; eye.y = view.y; eye.u = view.u; } });
+  const end = e => { if (!grab.delete(e.pointerId)) return; if (e.type === 'pointerup' && !grab.size && moved < 7) { let best = 34, hit = -1; nodes.forEach((b, i) => { const [X, Y] = spot(i), d = Math.hypot(e.clientX - X, e.clientY - (Y - 1.15 * eye.u)); if (d < best) { best = d; hit = i; } }); if (hit >= 0) nodes[hit].click(); } };
+  n.addEventListener('pointerup', end); n.addEventListener('pointercancel', end);
+  n.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) zoomAt(Math.exp(-e.deltaY * .012), e.clientX, e.clientY); else { view.x += e.deltaX / eye.u; view.y -= e.deltaY / eye.u; view.vx = view.vy = 0; } }, { passive: false });
+  const at = f => () => zoomAt(clamp((view.u || whole()) * f, whole(), 64) / eye.u, free.x + free.w / 2, free.y + free.h / 2); $('zin').addEventListener('click', at(1.6)); $('zout').addEventListener('click', at(1 / 1.6)); $('zall').addEventListener('click', wholeMap); }
 let bannerT; function banner(i) { $('bname').textContent = L.panels[i].name; $('bsub').textContent = L.panels[i].sub; $('banner').classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => $('banner').classList.remove('show'), 3200); }
 function card(kicker, title, text, button, alt = '') { $('alt').textContent = alt; $('alt').hidden = !alt; $('go').disabled = false; $('title').textContent = title; $('text').textContent = text; $('go').textContent = button; $('kick').textContent = kicker; document.body.dataset.mode = mode; document.body.classList.toggle('tale', tale); document.body.classList.remove('intro'); $('go').focus({ preventScroll: true }); }
 function play() { mode = 'play'; document.body.dataset.mode = 'play'; $('go').blur(); snd.start(); last = performance.now(); }
@@ -260,4 +279,4 @@ requestAnimationFrame(frame);
 const boot = saved => { const i = saved?.lv; if (LEVELS[i] && saved.natas?.length === LEVELS[i].treats.length) select(i, saved); else { toMap(open() - 1); if (!Object.keys(store).length) intro(); } };
 const hot = window.claude?.hot; hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { lv, panel: state.panel, natas: state.natas, relics: state.relics, hearts: state.hearts, runTime } : {});
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-if (location.hash === '#test' || location.hash === '#karte') window.__t = { toMap, pick, story, win, store, marks, get world() { return world; }, get walk() { return walk; }, advance, draw, select, get state() { return state; }, set state(v) { state = v; }, get mode() { return mode; }, set front(v) { front = v; }, cam };
+if (location.hash === '#test' || location.hash === '#karte') window.__t = { toMap, pick, story, win, store, marks, get world() { return world; }, get walk() { return walk; }, eye, view, spot, advance, draw, select, get state() { return state; }, set state(v) { state = v; }, get mode() { return mode; }, set front(v) { front = v; }, cam };

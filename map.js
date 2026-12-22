@@ -4,7 +4,7 @@ import * as A from './art.js';
 import { tex, mural, sprite } from './tiles.js';
 import { LEVELS } from './level.js';
 
-export const BOX = [-13, -21, 10, 20];
+export const BOX = [-14, -23, 14, 23];
 const X = lon => (lon + 7.85) * 6.4, Y = lat => (lat - 39.5) * 7.4, P = a => a.map(([o, l]) => [X(o), Y(l)]);
 const COAST = P([[-8.87, 41.87], [-8.83, 41.69], [-8.79, 41.53], [-8.69, 41.15], [-8.65, 41], [-8.75, 40.64], [-8.8, 40.45], [-8.91, 40.19], [-8.85, 40.02], [-9.08, 39.6], [-9.2, 39.42], [-9.41, 39.36], [-9.33, 39.2], [-9.42, 38.96], [-9.5, 38.78], [-9.42, 38.69], [-9.2, 38.69], [-9.02, 38.84], [-8.94, 38.8], [-9.05, 38.66], [-9.24, 38.62], [-9.2, 38.41], [-9.0, 38.45], [-8.8, 38.5], [-8.8, 38.35], [-8.8, 38.1], [-8.88, 37.95], [-8.8, 37.72], [-8.8, 37.44], [-8.88, 37.25], [-9, 37.02], [-8.92, 37], [-8.67, 37.1], [-8.4, 37.08], [-8.2, 37.08], [-7.9, 36.98], [-7.6, 37.1], [-7.41, 37.18]]);
 const BORDER = P([[-7.41, 37.18], [-7.44, 37.47], [-7.5, 37.58], [-7.27, 37.98], [-7, 38.02], [-6.95, 38.2], [-7.3, 38.43], [-7.2, 38.72], [-7.03, 38.87], [-7, 39.05], [-7.25, 39.25], [-7.32, 39.4], [-7.53, 39.65], [-7.02, 39.67], [-6.88, 39.9], [-6.87, 40.26], [-6.8, 40.4], [-6.8, 40.85], [-6.92, 41.03], [-6.6, 41.22], [-6.3, 41.45], [-6.2, 41.58], [-6.55, 41.7], [-6.59, 41.95], [-7.15, 41.95], [-7.4, 41.83], [-7.9, 41.87], [-8.15, 41.82], [-8.2, 42.1], [-8.65, 42.05], [-8.87, 41.87]]);
@@ -56,19 +56,19 @@ function paint() {
 export function makeMap(badges) {
   const root = new THREE.Group(), plane = new THREE.PlaneGeometry(1, 1), N = LEVELS.length;
   const spots = { value: Array.from({ length: 24 }, () => new THREE.Vector4()) }, want = spots.value.map(() => 0); let first = true;
-  const wall = new THREE.Mesh(plane, mural(tex(paint()), tex(A.pattern(4).cv, 2), tex(A.pattern(0).cv, 2), BOX, spots)); wall.scale.set(150, 130, 1); wall.renderOrder = -3; root.add(wall);
+  const wall = new THREE.Mesh(plane, mural(tex(paint()), tex(A.pattern(4).cv, 2), tex(A.pattern(0).cv, 2), BOX, spots)); wall.scale.set(260, 220, 1); wall.renderOrder = -3; root.add(wall);
   const blank = document.createElement('canvas'); blank.width = blank.height = 192; { const g = blank.getContext('2d'); g.fillStyle = '#f2f3ee'; g.fillRect(0, 0, 192, 192); g.strokeStyle = '#8a97b8'; g.lineWidth = 7; g.setLineDash([14, 12]); g.strokeRect(16, 16, 160, 160); g.setLineDash([]); g.lineWidth = 11; g.lineCap = 'round'; g.strokeRect(68, 90, 56, 44); g.beginPath(); g.arc(96, 88, 20, Math.PI, 0); g.stroke(); }
   const frame = cv => { const c = Object.assign(document.createElement('canvas'), { width: 224, height: 224 }), g = c.getContext('2d'); g.shadowColor = 'rgba(8,16,60,.5)'; g.shadowBlur = 12; g.shadowOffsetY = 5; g.fillStyle = '#fff'; g.fillRect(12, 10, 200, 200); g.shadowColor = 'transparent'; g.drawImage(cv, 18, 16, 188, 188); g.strokeStyle = '#f6c12c'; g.lineWidth = 7; g.strokeRect(17, 15, 190, 190); return tex(c); };
   const none = frame(blank), tiles = LEVELS.map((l, i) => { const m = new THREE.Mesh(plane, sprite(none)); m.position.set(l.at[0], l.at[1] + .9, .1); m.renderOrder = .1; root.add(m); return { m, on: frame(badges[i]), open: false, pop: 0 }; });
   let k = 0; const at = [];                      // Aufdeckpunkte: je Ort einer, dazwischen zwei auf dem Weg
-  for (let i = 0; i < N; i++) { if (i) for (const u of [.33, .67]) { at.push([i, 3.4]); const r = route(i - 1, u); spots.value[k++].set(r[0], r[1], 0, 0); } at.push([i, 4.6]); spots.value[k++].set(LEVELS[i].at[0], LEVELS[i].at[1], 0, 0); }
+  for (let i = 0; i < N; i++) { if (i) for (const u of [.33, .67]) { at.push([i, 4.1]); const r = route(i - 1, u); spots.value[k++].set(r[0], r[1], 0, 0); } at.push([i, 5.3]); spots.value[k++].set(LEVELS[i].at[0], LEVELS[i].at[1], 0, 0); }
   return {
     root,
     // open = Zahl der offenen Orte, all = alles geschafft, dann ist die ganze Karte bemalt
     show(open, all) { at.forEach(([i, r], j) => { const s = spots.value[j]; s.w = all ? 48 : i < open ? r : 0; want[j] = s.w && s.w + 1; if (first && (all || i < open - 1)) s.z = want[j]; }); first = false; },
-    draw(dt, t, open, sel, calm) {
+    draw(dt, t, open, sel, calm, min = 0) {              // min = Mindestgröße der Bildkacheln beim Herauszoomen
       spots.value.forEach((s, j) => { if (s.z < want[j] && (j === 0 || at[j][0] === 0 || spots.value[j - 1].z > Math.min(want[j - 1], 3) * .6)) s.z = Math.min(want[j], calm ? want[j] : s.z + dt * (want[j] > 9 ? 11 : 6)); });
-      tiles.forEach((q, i) => { const s = spots.value[i * 3], on = i < open && s.z > 1.2; if (on !== q.open) { q.open = on; q.m.material.uniforms.map.value = on ? q.on : none; q.pop = on ? 1 : 0; } q.pop = Math.max(0, q.pop - dt * 1.6); const z = (i === sel ? 2.5 : 2.05) * (1 + .25 * Math.sin(q.pop * Math.PI)); q.m.scale.set(z, z, 1); q.m.rotation.z = i === sel && !calm ? Math.sin(t * 2) * .03 : 0; });
+      tiles.forEach((q, i) => { const s = spots.value[i * 3], on = i < open && s.z > 1.2; if (on !== q.open) { q.open = on; q.m.material.uniforms.map.value = on ? q.on : none; q.pop = on ? 1 : 0; } q.pop = Math.max(0, q.pop - dt * 1.6); const z = Math.max(i === sel ? 2.5 : 2.05, min * (i === sel ? 1.25 : 1)) * (1 + .25 * Math.sin(q.pop * Math.PI)); q.m.scale.set(z, z, 1); q.m.renderOrder = i === sel ? .12 : .1; q.m.rotation.z = i === sel && !calm ? Math.sin(t * 2) * .03 : 0; });
     },
     revealed: () => spots.value.every((s, j) => s.z >= want[j]),
   };

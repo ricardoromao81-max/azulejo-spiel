@@ -13,8 +13,8 @@
 <link rel="icon" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=3">
-<script type="importmap">{"imports": {"three": "./vendor/three.module.js", "./art.js": "./art.js?v=3", "./art2.js": "./art2.js?v=3", "./art3.js": "./art3.js?v=3", "./audio.js": "./audio.js?v=3", "./level.js": "./level.js?v=3", "./map.js": "./map.js?v=3", "./scenery.js": "./scenery.js?v=3", "./sim.js": "./sim.js?v=3", "./themes.js": "./themes.js?v=3", "./tiles.js": "./tiles.js?v=3"}}</script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js", "./art.js": "./art.js?v=4", "./art2.js": "./art2.js?v=4", "./art3.js": "./art3.js?v=4", "./audio.js": "./audio.js?v=4", "./level.js": "./level.js?v=4", "./map.js": "./map.js?v=4", "./scenery.js": "./scenery.js?v=4", "./sim.js": "./sim.js?v=4", "./themes.js": "./themes.js?v=4", "./tiles.js": "./tiles.js?v=4"}}</script>
 </head>
 <body data-mode="load">
 <canvas id="stage" aria-label="Spielfläche: ein Fliesenwandbild, durch das der Galo läuft"></canvas>
@@ -31,6 +31,7 @@
 <div id="banner" aria-live="polite"><strong id="bname"></strong><span id="bsub"></span></div>
 
 <div id="nodes" role="group" aria-label="Orte auf der Karte"></div>
+<div id="zoom" role="group" aria-label="Kartenausschnitt"><button id="zin" aria-label="Näher heran"><svg viewBox="0 0 24 24"><path d="M10.500 5h3v5.500H19v3h-5.500V19h-3v-5.500H5v-3h5.500z"/></svg></button><button id="zout" aria-label="Weiter weg"><svg viewBox="0 0 24 24"><path d="M5 10.500h14v3H5z"/></svg></button><button id="zall" aria-label="Ganzes Land zeigen"><svg viewBox="0 0 24 24"><path d="M9 2l7 1 1 4-2 4 1 4-2 3 0 4H8l1-5-2-3 2-5z"/></svg></button></div>
 <p id="say" aria-live="polite"></p>
 
 <main id="card">
@@ -54,6 +55,6 @@
   <button data-k="jump" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 8z"/></svg></button>
 </nav>
 <noscript>Dieses Spiel braucht JavaScript.</noscript>
-<script type="module" src="main.js?v=3"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>

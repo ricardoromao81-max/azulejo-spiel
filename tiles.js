@@ -176,7 +176,7 @@ void main(){
     if(abs(lx)>.5) c=vec3(.40,.45,.55);
     else { vec3 t=textureGrad(map,(id+.5+vec2(lx,f.y)+(vec2(rnd,hash(id+9.))-.5)*.05*step(co,0.)-box.xy)/sz,dx/sz,dy/sz).rgb;
       if(co<0.){ vec4 n=texture2D(uNoise,w*.09), m=texture2D(uNoise,w*.33); c=t*(1.+(n.r-.5)*.34+(m.g-.5)*.22)*(1.+(rnd-.5)*.07); }
-      else c=mix(vec3(.955,.96,.94),vec3(.42,.50,.72),(1.-dot(t,vec3(.33)))*.30)*(.97+.03*rnd);   // Vorzeichnung unter der blanken Glasur
+      else c=mix(vec3(.955,.96,.94),vec3(.42,.50,.72),(1.-dot(t,vec3(.33)))*.6)*(.97+.03*rnd);   // Vorzeichnung unter der blanken Glasur
       c=glaze(c,vec2(lx,f.y),1.,id,px); c*=.72+.28*q; }
   }
   gl_FragColor=vec4(c,1.);
