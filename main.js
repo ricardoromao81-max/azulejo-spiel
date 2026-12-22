@@ -12,15 +12,19 @@ const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /* ---------- Bühne ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas: $('stage'), antialias: true, powerPreference: 'high-performance' });
+const stage = $('stage'), renderer = new THREE.WebGLRenderer({ canvas: stage, antialias: true, powerPreference: 'high-performance' });
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 160);
 const plane = new THREE.PlaneGeometry(1, 1), box = new THREE.BoxGeometry(1, 1, 1);
-let zoom = 1, halfW = 11, slow = 0, seen = 0, dpr = Math.min(devicePixelRatio, 2);
-function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  zoom = clamp(16.5 / (13 * w / h), .94, 1.75); halfW = 6.5 * zoom * w / h;
+let zoom = 1, halfW = 11, slow = 0, seen = 0, dpr = Math.min(devicePixelRatio, 2), size = '', far = 1;
+// Gemessen wird die Leinwand selbst, in jedem Bild: iPhones melden beim Drehen (vor allem als Home-Bildschirm-App) kurz noch die alten Fenstermaße
+function fit() {
+  const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight, now = `${w}x${h}x${dpr}`; if (now === size) return; size = now;
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  zoom = clamp(16.5 / (13 * w / h), .94, 1.75); halfW = 6.5 * zoom * w / h; far = zoom;
 }
-addEventListener('resize', resize); resize();
+fit();
+// Kein Hineinzoomen durch zwei Finger oder Doppeltippen
+for (const n of ['gesturestart', 'dblclick']) addEventListener(n, e => e.preventDefault(), { passive: false });
 
 const add = (mat, w, h, x, y, z, order = z) => { const m = new THREE.Mesh(plane, mat); m.scale.set(w, h, 1); m.position.set(x, y + h / 2, z); m.renderOrder = order; (root || scene).add(m); return m; };
 const texOf = new Map();
@@ -85,7 +89,7 @@ function build(id, load) {
   });
   let k = 0; const mine = root, next = () => { if (root !== mine) return; jobs[k++](); load(k / jobs.length); if (k < jobs.length) setTimeout(next, 0); }; setTimeout(next, 0);
 }
-let far = 1;
+
 function halo() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,90,.75)'); q.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return sprite(tex(c)); }
 
 /* ---------- Der Galo ---------- */
@@ -176,6 +180,7 @@ function win() {
 }
 
 function draw(dt) {
+  fit();
   const k = acc / DT, x = mix(prev.x, state.x, k), y = mix(prev.y, state.y, k), t = state.t - DT * (1 - k); clock += dt;
   const world = mode === 'title' || mode === 'load' ? clock : t;
   for (const f of live) f(world, cam.x);
@@ -194,7 +199,7 @@ function advance(dt, forced) {
 }
 function frame(now) { requestAnimationFrame(frame); if (window.__hold) return; const dt = clamp((now - last) / 1000, 0, .05); last = now; tune(now); advance(dt); draw(dt); }
 // Wird es ruckelig, sinkt die Auflösung schrittweise
-function tune(now) { const d = now - seen; seen = now; if (d > 200 || mode === 'load') return; slow = slow * .97 + (d > 21 ? .03 : 0); if (slow > .55 && dpr > .8) { dpr = Math.max(.75, dpr * .8); slow = 0; renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } }
+function tune(now) { const d = now - seen; seen = now; if (d > 200 || mode === 'load') return; slow = slow * .97 + (d > 21 ? .03 : 0); if (slow > .55 && dpr > .8) { dpr = Math.max(.75, dpr * .8); slow = 0; } }
 
 requestAnimationFrame(frame);
 const boot = saved => { const i = saved?.lv; if (LEVELS[i] && saved.natas?.length === LEVELS[i].treats.length) select(i, false, saved); else select(0); };

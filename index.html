@@ -2,12 +2,18 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="O Galo">
+<meta name="theme-color" content="#1b3f9c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>O Galo e os Azulejos</title>
 <meta name="description" content="Ein Jump'n'Run im Browser, gemalt wie portugiesische Azulejos. Der bunte Galo de Barcelos läuft als Side-Scroller durch vier Level mit je eigenem Fliesenstil: Lissabon in Kobaltblau, Porto als Relief in Grün und Weinrot, das Alentejo in Ocker und die Algarve als geometrische Moderne. Er sammelt Leckereien und verlorene Meisterkacheln. Platformer im Stil von Super Mario, mit Three.js, Tastatur, Touch und Gamepad.">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="load">
@@ -46,6 +52,6 @@
   <button data-k="jump" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 8z"/></svg></button>
 </nav>
 <noscript>Dieses Spiel braucht JavaScript.</noscript>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>
